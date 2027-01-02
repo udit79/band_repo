@@ -31,7 +31,10 @@ export function parseSheet(body) {
 let cached, cachedURL, until = 0
 export async function sheetEvents(url) {
     if (cached && cachedURL === url && Date.now() < until) { return cached }
-    const response = await fetch(url, {signal:AbortSignal.timeout(8000)})
+    // Otherwise Google can interpret the header as data when there are no shows.
+    const source = new URL(url)
+    source.searchParams.set('headers', '1')
+    const response = await fetch(source, {signal:AbortSignal.timeout(8000)})
     if (!response.ok) { throw new Error('Sheet request failed') }
     const body = await response.text()
     if (body.length > 1000000) { throw new Error('Sheet too large') }
