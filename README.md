@@ -22,8 +22,16 @@ Use HTTPS for ticket links. Leave the cell blank to omit the button. To switch s
 
 ## Gallery and audio
 
-Edit `gallery.json` in display order and rebuild. Each entry needs a title and either a cover (ph1 through ph4) or a portrait (ph1-Photoroom, ph2, ph3 or ph4). Add an Instagram Reel URL in `instagram` to enable playback. The two optional background tracks are original AudioGen instrumentals.
+Edit the first tab in the [gallery spreadsheet](https://docs.google.com/spreadsheets/d/1ajjiELfC959jEzHE9HkXYQiIHw68RK0-k6pKlH9FeUo/edit). Keep the first row as `title | location | cover | instagram`. Use a title and a public HTTPS image URL in cover. Public Google Drive file links and built-in ph1 through ph4 are also supported. Paste links as plain text. Location is optional. Add an Instagram Reel link for a video card, or leave it empty for a photo. Each valid row replaces one slot in order. Remaining slots keep the default gallery. The server and page each refresh every minute.
+
+For the built-in fallback, edit `gallery.json` in display order and rebuild. Each entry needs a title and either a cover (ph1 through ph4) or a portrait (ph1-Photoroom, ph2, ph3 or ph4). Add an Instagram Reel URL in `instagram` to enable playback. The two optional background tracks are original AudioGen instrumentals.
 
 ## Deployment
+
+### Vercel preview
+
+Import the repository root as Vite. Set DISCORD_WEBHOOK_URL as a private environment variable for the intended deployments. Optionally add INSTAGRAM_ACCESS_TOKEN. Leave EVENTS_FILE unset for Google Sheets. Vercel uses api/ functions. Quote success requires Discord acknowledgement and there is no local inbox copy on Vercel. Rate limits are per instance. Use a private preview channel for client testing.
+
+### Standalone Node server
 
 Use a Node host with HTTPS and persistent private storage for quote requests. GitHub Pages alone cannot run the APIs. The build command is `npm ci && npm run build` and the start command is `npm start`. Configure the host and secrets on your deployment platform. Keep `.env` and `inbox/` private. See [setup](SETUP.md) for Discord and Instagram settings.

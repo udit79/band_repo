@@ -10,6 +10,12 @@ function Icon({name}){
 }
 const photo=item=>item.portrait?'/'+item.portrait+'.png':'/gallery-'+item.cover+'.png'
 
+function GalleryImage({item,...props}){
+ const source=item.thumbnail||photo(item)
+ return <img {...props} key={source} src={source} referrerPolicy="no-referrer"
+  onError={e=>{if(e.currentTarget.getAttribute('src')!==photo(item))e.currentTarget.src=photo(item)}}/>
+}
+
 function Poster({item}){
  const palettes={coral:['#af2a39','#ffbd83'],indigo:['#272461','#cdbbff'],jade:['#06443d','#9deccf'],amber:['#a34715','#ffe098']}
  const [ink,gold]=palettes[item.poster]||palettes.amber
@@ -28,24 +34,30 @@ function Poster({item}){
 }
 
 export default function Gallery({next,demo,onReelChange}){
+ const [sheet,setSheet]=useState([])
  const [feed,setFeed]=useState([])
  const [snapshot,setSnapshot]=useState(null)
  React.useEffect(()=>{
   const ctrl=new AbortController()
-  async function update(){
+  async function update(url,save){
    try{
-    const r=await fetch('/api/reels',{signal:ctrl.signal})
+    const r=await fetch(url,{signal:ctrl.signal})
     if(!r.ok)return
     const rows=await r.json()
-    if(Array.isArray(rows))setFeed(rows)
+    if(Array.isArray(rows))save(rows)
    }catch{/* Keep the editable gallery offline. */}
   }
-  update()
-  const timer=setInterval(update,900000)
-  return ()=>{clearInterval(timer);ctrl.abort()}
+  const reels=()=>update('/api/reels',setFeed)
+  const gallery=()=>update('/api/gallery',setSheet)
+  reels();gallery()
+  const timer=setInterval(reels,900000)
+  const poll=setInterval(gallery,60000)
+  return ()=>{clearInterval(timer);clearInterval(poll);ctrl.abort()}
  },[])
  const linked=new Set(feed.map(row=>row.instagram))
- const items=snapshot||[...feed.map((row,i)=>({...row,cover:'ph'+(1+i%4)})),...defaults.filter(row=>!linked.has(row.instagram))].slice(0,Math.max(defaults.length,6))
+ const base=[...feed.map((row,i)=>({...row,cover:'ph'+(1+i%4)})),...defaults.filter(row=>!linked.has(row.instagram))]
+ const pinned=new Set(sheet.map(row=>row.instagram).filter(Boolean))
+ const items=snapshot||[...sheet,...base.slice(sheet.length).filter(row=>!pinned.has(row.instagram))].slice(0,Math.max(defaults.length,sheet.length))
  const count=items.length
  const dialog=useRef()
  const [index,setIndex]=useState(null)
@@ -69,7 +81,7 @@ export default function Gallery({next,demo,onReelChange}){
    <Orbit next={next} demo={demo}>
      {items.map((entry,i)=><button key={i} className="print" data-poster={entry.portrait} aria-haspopup="dialog"
         aria-label={(entry.instagram?'Watch Reel · ':entry.poster?'View poster · ':'View photo · ')+entry.title} onClick={()=>open(i)}>
-       <div className="sleeve">{entry.poster?<Poster item={entry}/>:<img key={entry.thumbnail} src={entry.thumbnail||photo(entry)} onError={e=>{if(entry.thumbnail&&!e.currentTarget.src.endsWith(photo(entry)))e.currentTarget.src=photo(entry)}} draggable="false" alt=""/>}
+       <div className="sleeve">{entry.poster?<Poster item={entry}/>:<GalleryImage item={entry} draggable="false" alt=""/>}
        <span><Icon name={entry.instagram?'play':'zoom'}/>{entry.instagram&&'Reel'}</span></div>
      </button>)}
    </Orbit>
@@ -93,7 +105,7 @@ export default function Gallery({next,demo,onReelChange}){
        {item&&count>1&&<div className="browse">
         <div className="filmstrip" ref={strip}>
          {items.map((entry,i)=><button key={i} aria-current={index===i?'true':undefined} aria-label={'Show '+entry.title} onClick={()=>setIndex(i)}>
-          {entry.poster?<Poster item={entry}/>:<img src={entry.thumbnail||photo(entry)} alt=""/>}
+          {entry.poster?<Poster item={entry}/>:<GalleryImage item={entry} alt=""/>}
           {entry.instagram&&<Icon name="play"/>}
          </button>)}
         </div>
@@ -111,7 +123,7 @@ export default function Gallery({next,demo,onReelChange}){
         {Array.from({length:24},(_,i)=><path key={i} d="M0 145 Q1 153 6 153 Q1 153 0 161 Q-1 153 -6 153 Q-1 153 0 145" transform={'rotate('+15*i+')'} fill="#ffda89"/>)}
        </svg>
        {link?<iframe title={item.title+' on Instagram'} src={link+'embed/'} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen/>:
-         item.poster?<Poster item={item}/>:<img className="still" src={photo(item)} alt={'Adiza Band · '+item.title}/>}
+         item.poster?<Poster item={item}/>:<GalleryImage className="still" item={item} alt={'Adiza Band · '+item.title}/>}
       </div>}
      </div>
    </dialog>

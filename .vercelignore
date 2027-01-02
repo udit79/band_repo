@@ -1,0 +1,7 @@
+.env*
+inbox/
+sound/
+study/
+dist/
+*.log
+*.zip

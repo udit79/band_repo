@@ -11,3 +11,5 @@ study/
 Thumbs.db
 coverage/
 *.zip
+
+.vercel/
