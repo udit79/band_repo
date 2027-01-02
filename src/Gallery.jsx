@@ -52,6 +52,13 @@ export default function Gallery({next,demo,onReelChange}){
  const item=items[index]
  const link=item?.instagram && permalink(item.instagram)
  React.useEffect(()=>onReelChange(Boolean(link)),[link,onReelChange])
+ const strip=useRef()
+ React.useLayoutEffect(()=>{
+   const row=strip.current
+   if(!row||index===null)return
+   const selected=row.children[index]
+   row.scrollLeft=selected.offsetLeft-(row.clientWidth-selected.offsetWidth)/2
+ },[index])
  const step=delta=>setIndex(i=>(i+delta+count)%count)
  function open(i){
    setSnapshot(items)
@@ -71,20 +78,38 @@ export default function Gallery({next,demo,onReelChange}){
      onKeyDown={e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}}>
      <div className="spread">
       <div className="caption">
-       <button autoFocus aria-label="Close gallery" onClick={()=>dialog.current.close()}><Icon name="close"/></button>
-       {item&&<div aria-live="polite">
-         <small>{link?'Instagram Reel':item.poster?'Band poster':'Band photo'} &nbsp; / &nbsp; {String(index+1).padStart(2,'0')} of {String(count).padStart(2,'0')}</small>
+       <div className="viewer-top">
+        <img src="/adiza-logo.png" alt="Adiza"/>
+        <button autoFocus aria-label="Close gallery" onClick={()=>dialog.current.close()}><Icon name="close"/></button>
+       </div>
+       {item&&<div className="story" aria-live="polite" key={index}>
+         <small>{link?'Instagram Reel':item.poster?'Band poster':'Band photo'}</small>
          <h2 id="media-title">{item.title}</h2>
-         {item.location&&<div>{item.location}</div>}
-         {link&&<a href={link} target="_blank" rel="noopener noreferrer">Open on Instagram ↗</a>}
+         {item.location&&<div className="place"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>{item.location}</div>}
+         {link&&<a href={link} target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r=".7"/></svg>
+          Open on Instagram <span aria-hidden="true">↗</span></a>}
        </div>}
-       {count>1&&<div className="paging">
-        <button aria-label="Previous item" onClick={()=>step(-1)}><Icon name="prev"/></button>
-        <button aria-label="Next item" onClick={()=>step(1)}><Icon name="next"/></button>
+       {item&&count>1&&<div className="browse">
+        <div className="filmstrip" ref={strip}>
+         {items.map((entry,i)=><button key={i} aria-current={index===i?'true':undefined} aria-label={'Show '+entry.title} onClick={()=>setIndex(i)}>
+          {entry.poster?<Poster item={entry}/>:<img src={entry.thumbnail||photo(entry)} alt=""/>}
+          {entry.instagram&&<Icon name="play"/>}
+         </button>)}
+        </div>
+        <div className="paging">
+         <button aria-label="Previous item" onClick={()=>step(-1)}><Icon name="prev"/></button>
+         <span><b>{String(index+1).padStart(2,'0')}</b> / {String(count).padStart(2,'0')}</span>
+         <button aria-label="Next item" onClick={()=>step(1)}><Icon name="next"/></button>
+        </div>
        </div>}
       </div>
       {item&&<div className="screen" key={index}>
-       <img className="wash" src={photo(item)} alt=""/>
+       <svg className="aureole" viewBox="-160 -160 320 320" fill="none" stroke="currentColor" strokeWidth=".24" aria-hidden="true">
+        {Array.from({length:48},(_,i)=><ellipse key={i} rx="92" ry="150" transform={'rotate('+3.75*i+')'}/>)}
+        <circle r="153"/><circle r="156" strokeDasharray=".6 2"/>
+        {Array.from({length:24},(_,i)=><path key={i} d="M0 145 Q1 153 6 153 Q1 153 0 161 Q-1 153 -6 153 Q-1 153 0 145" transform={'rotate('+15*i+')'} fill="#ffda89"/>)}
+       </svg>
        {link?<iframe title={item.title+' on Instagram'} src={link+'embed/'} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen/>:
          item.poster?<Poster item={item}/>:<img className="still" src={photo(item)} alt={'Adiza Band · '+item.title}/>}
       </div>}

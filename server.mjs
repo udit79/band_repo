@@ -25,7 +25,7 @@ async function quote(req,res){
     values[key]=str.trim()
   }
   const {name,email,occasion,city,date}=values
-  if(!name||!city||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||!['Wedding','Private celebration','Corporate event','Festival or concert','Other'].includes(occasion))return reply(422,{error:'Check your contact details, occasion and city.'})
+  if(!name||!city||(email&&!/^\S+@[^\s@]+\.[^\s@]+$/.test(email))||!['Wedding','Private celebration','Corporate event','Festival or concert','Other'].includes(occasion))return reply(422,{error:'Check your contact details, occasion and city.'})
   if(date && (!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||Date.parse(date)<Date.now()-172800000))return reply(422,{error:'Check your event date.'})
   if(!/^\+?(?:[ ().-]*[0-9]){7,15}[ ().-]*$/.test(values.phone))return reply(422,{error:'Please enter a valid phone number.'})
   const ip=req.socket.remoteAddress

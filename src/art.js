@@ -87,14 +87,19 @@ function arch(g,x,y,w,opacity){
 }
 const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>clamp(v)**2*(3-2*clamp(v))
 const mix=(a,b,u)=>a+(b-a)*u
-export function makeStage(canvasEl,concert=false){
- const g=canvasEl.getContext('2d',{alpha:false}),flower=stitch(false),halo=stitch(true),city=skyline()
+export function makeStage(canvasEl,concert=false,skyCanvas){
+ const sky=skyCanvas&&festivalSky(skyCanvas)
+ const stage=canvasEl.getContext('2d',{alpha:false})
+ const backdrop=canvas(1),foreground=canvas(1)
+ let rotation=0
+ const flower=stitch(false),halo=stitch(true),city=skyline()
  let seed=42
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const dust=Array.from({length:430},()=>[rand(),rand(),rand(),rand()])
  const portraits=(concert?[null,'ph4',null]:['ph2','ph4','ph1-Photoroom']).map(f=>{if(!f)return null;let img=new Image();img.src='/'+f+'.png';return img})
  const loaded=Promise.all(portraits.map(p=>p?.decode()))
  function draw(p){
+ let g=stage
  const W=canvasEl.clientWidth,H=canvasEl.clientHeight,mobile=W/H<=1.05||(W<=760&&H>600),dpr=Math.min(1.75,devicePixelRatio,2350/W)
  const cw=Math.round(W*dpr),ch=Math.round(H*dpr)
  if(canvasEl.width!==cw||canvasEl.height!==ch){canvasEl.width=cw;canvasEl.height=ch}
@@ -121,7 +126,7 @@ export function makeStage(canvasEl,concert=false){
  for(let j=0;j<H-floor;j+=3)g.drawImage(city,0,1044-j*2400/span,1800,5,W*.5-span*.5-53*d+sin(j*.68+p*45)*j*.08,floor+j,span,3)
  g.globalAlpha=1
  }
- for(let [u,v,r,h] of dust){
+ if(!sky||sky.reduced.matches)for(let [u,v,r,h] of dust){
  const X=((u+.08*p*r)%1)*W,Y=((v+2-.29*r*p)%1)*H
  disk(g,X,Y,.32+1.37*r,'rgba(255,200,115,'+(.19+.56*h)+')')
  if(h>.968)jewel(g,X,Y,1+r*3)
@@ -131,8 +136,33 @@ export function makeStage(canvasEl,concert=false){
   if(opacity<.001)return
   place(g,x,y,size*amount/1600,angle,()=>{g.globalAlpha=opacity;g.drawImage(img,-800,-800)})
  }
- spin(flower,1.04,p*.92,key(.85,.13,0,.08))
- spin(halo,1.075,-p*.76,key(.96,.57,.38,.42))
+ // Only the opening scene spins at rest. Cache its scenery and portrait
+ // separately so the ornament never rotates the band or the foreground.
+ const resting=p===0&&sky&&!sky.reduced.matches
+ const weight=1-smooth(p)
+ if(sky?.reduced.matches)rotation=0
+ function ornament(){
+  spin(flower,1.04,p*.92+rotation*weight,key(.85,.13,0,.08))
+  spin(halo,1.075,-p*.76-rotation*.65*weight,key(.96,.57,.38,.42))
+ }
+ function revolve(elapsed){
+  rotation+=elapsed*tau/72
+  stage.setTransform(1,0,0,1,0,0)
+  stage.drawImage(backdrop,0,0)
+  stage.setTransform(dpr,0,0,dpr,0,0)
+  ornament()
+  stage.drawImage(foreground,0,0,W,H)
+  return rotation
+ }
+ if(resting){
+  for(const layer of [backdrop,foreground]){
+   if(layer.width!==cw||layer.height!==ch){layer.width=cw;layer.height=ch}
+  }
+  backdrop.getContext('2d').drawImage(canvasEl,0,0)
+  g=foreground.getContext('2d')
+  g.setTransform(dpr,0,0,dpr,0,0)
+  g.clearRect(0,0,W,H)
+ }else ornament()
  for(let i=0;i<4;i++){
   let depth=1+i*.108+1.26*swell
   arch(g,x,y+S*.042,S*depth*.91,concert?.85/(1+i*2):clamp(.87*a-.65*b+.4*d+swell*.47)*(.8-i*.15))
@@ -161,15 +191,17 @@ export function makeStage(canvasEl,concert=false){
   }
   g.restore()
  }
+ const lamps=[]
  // Suspended crystals travel at different depths relative to the arch.
  for(const [u,h,r] of [[.032,.27,6],[.055,.177,4],[.928,.196,5],[.965,.368,8],[.889,.128,3],[.985,.226,4]]){
  let X=u*W,Y=H*(h+.06*sin(4*p+u*6)),z=mobile?.7:1
+ lamps.push([X,Y+13*z,r*z])
  g.fillStyle=grad(g.createLinearGradient(0,0,0,Y),['#96543722','#ebb367a0']);g.fillRect(X,0,.9,Y)
  for(let i=0;i<6;i++)disk(g,X,Y-i*12*z,i%3?1.4:2.5,'#fcd790bb')
  place(g,X,Y+10*z,r*z,0,()=>line(g,new Path2D('M0 -1 L.72 0 0 1.8 -.72 0Z'),gold,.16));jewel(g,X,Y+13*z,r*z)
  }
  // Cold sparks follow the moon above the palace roof.
- if(b>.05&&d<.96){
+ if((!sky||sky.reduced.matches)&&b>.05&&d<.96){
   g.save();g.globalAlpha=b*(1-d)*.87
   for(let sign of [-1,1]){
     let fx=x+sign*S*.32,fy=y-S*(sign>0?.33:.30)
@@ -185,13 +217,17 @@ export function makeStage(canvasEl,concert=false){
  // Crop transparent margins by source coordinates, preserving the photographs' aspect ratios.
  const boxes=[[138,465,920,1040],[0,10,1295,1200],[156,425,954,1100]]
  const weights=concert?[0,1,0]:[1-smooth((p-.19)/.38),smooth((p-.44)/.37)*(1-smooth((p-1.18)/.39)),smooth((p-1.50)/.33)*(1-smooth((p-2.12)/.56))]
+ const masks=[]
  for(let i=0;i<3;i++){
  const img=portraits[i],opacity=weights[i]
  if(!img?.naturalWidth||!opacity)continue
  const [sx,sy,sw,sh]=boxes[i],w=S*[.91,.94,.87][i]*(1+.13*swell),top=y-S*[.313,.27,.29][i]+(1-opacity)*S*.14
  g.globalAlpha=opacity
- g.drawImage(img,sx,sy,sw,sh,x-w/2,top,w,w*sh/sw);g.globalAlpha=1
+ const layer=[img,sx,sy,sw,sh,x-w/2,top,w,w*sh/sw]
+ masks.push({layer,opacity})
+ g.drawImage(...layer);g.globalAlpha=1
  }
+
  const bottom=y+S*(mobile?.42:.401)
  g.fillStyle=grad(g.createLinearGradient(0,bottom-S*.305,0,bottom),['#11071300','#11071346','#110713ed','#110713'])
  g.fillRect(0,bottom-S*.305,W,H-bottom+S*.305)
@@ -215,8 +251,129 @@ export function makeStage(canvasEl,concert=false){
  let z=j/180,Y=thread(z,q)
  g.lineTo(z*W,Y)}
  g.strokeStyle=i%10?'rgba(255,160,75,.19)':'rgba(255,222,149,.72)';g.lineWidth=i%10?.63:1.06;g.stroke()}g.globalAlpha=1
+ if(resting){g=stage;revolve(0)}
+ sky?.update({x,y,S,W,H,dpr,lamps,dust,p,masks,mobile,d,
+  revolve:resting?revolve:null,rotation:rotation*weight,
+  opacity:smooth(1-Math.abs(p-2)*3),haloAlpha:key(.96,.57,.38,.42),size})
  return {thread,fade:1-.9*d}
  }
- return {draw,loaded}
+ return {draw,loaded,dispose:()=>sky?.stop()}
 }
 
+
+
+// Animate only the sky, leaving the palace, textiles and band on the cached stage.
+function festivalSky(canvasEl){
+ const ctx=canvasEl.getContext('2d')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let view,frame=0,start=0,last=0
+ function stop(){
+  cancelAnimationFrame(frame)
+  frame=0
+  ctx.clearRect(0,0,canvasEl.width,canvasEl.height)
+ }
+ function update(next){
+  view=next
+  if(reduced.matches){if(frame)stop();return}
+  const ratio=Math.min(1.5,next.dpr)
+  const w=Math.round(next.W*ratio),h=Math.round(next.H*ratio)
+  if(canvasEl.width!==w||canvasEl.height!==h){canvasEl.width=w;canvasEl.height=h}
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  if(!frame){start=performance.now();frame=requestAnimationFrame(paint)}
+ }
+ function glow(x,y,r,color){
+  const light=ctx.createRadialGradient(x,y,0,x,y,r)
+  light.addColorStop(0,color+'b0')
+  light.addColorStop(.32,color+'46')
+  light.addColorStop(1,color+'00')
+  disk(ctx,x,y,r,light)
+ }
+ function paint(now){
+  frame=requestAnimationFrame(paint)
+  if(now-last<30)return
+  const turn=view.revolve?view.revolve(Math.min(.08,(now-last)/1000)):view.rotation
+  last=now
+  const t=(now-start)/1000
+  const {x,y,S,W,H,lamps,opacity,dust,p,masks,mobile,d,haloAlpha,size}=view
+  ctx.clearRect(0,0,W,H)
+  ctx.save()
+  ctx.globalCompositeOperation='lighter'
+  // Keep particle phases continuous while the stage moves between chapters.
+  const count=mobile?180:dust.length
+  for(let i=0;i<count;i++){
+   const [u,v,r,h]=dust[i]
+   const px=((u+.08*p*r)%1)*W+sin(t*.55+v*34)*(.006*W+6*r)
+   const py=((v-.29*r*p-t*(.009+.024*r))%1+1)%1*H
+   const shimmer=.5+.5*sin(t*(1.2+1.6*r)+u*67)
+   const clear=mobile?1-.7*smooth((py/H-.41)*7):.32+.68*smooth(1-Math.abs(px-x)/(.65*W))
+   ctx.globalAlpha=clear*(1-.55*d)*(.22+.75*shimmer)*(.38+.62*h)
+   disk(ctx,px,py,.55+1.45*r,'#ffc675')
+   if(h>.91)glow(px,py,4+6*r,'#ffa84e')
+   if(h>.967)jewel(ctx,px,py,1.3+3*shimmer)
+  }
+  // Follow the twelve jewels already drawn on the outer gold ring.
+  for(let k=1;k<=12;k++){
+   const angle=k*tau/12-p*.76-turn*.65, radius=size*1.075*738/1600
+   const pulse=(.5+.5*cos(t*2.1-k*1.55))**3
+   ctx.globalAlpha=haloAlpha*pulse*(1-d)
+   glow(x-radius*sin(angle),y+radius*cos(angle),size*.043,'#ffb645')
+  }
+  lamps.forEach(([X,Y,r],i)=>{
+   const pulse=.5+.32*sin(t*2.8+i*2)+.18*sin(t*5+i)
+   ctx.globalAlpha=(1-.45*d)*(.3+.65*pulse)
+   glow(X,Y,r*(5+3*pulse),'#ff991e')
+   jewel(ctx,X,Y,r*(1+pulse*.65))
+  })
+  if(opacity>0)for(const [i,delay] of [0,1.47,2.76,4.55].entries()){
+   const age=(t+.58-delay+6.4)%6.4
+   if(age>2.65)continue
+   const side=i%2?1:-1
+   const X=x+side*S*(i<2?.32:.235)
+   const Y=y-S*(i<2?.313:.377)
+   const color=['#ffbf53','#ff8971','#ffd680','#ffb03f'][i]
+   const size=S*(i<2?.154:.103)
+   const flight=clamp(age/.46)
+   if(age<.54){
+    const rocketY=Y+S*.32*(1-flight)**1.6
+    ctx.globalAlpha=opacity*(1-smooth((age-.44)/.1))
+    ctx.fillStyle=grad(ctx.createLinearGradient(X,rocketY,X,rocketY+S*.12),['#fff8cf',color+'00'])
+    ctx.fillRect(X-1,rocketY,2,S*.12)
+    jewel(ctx,X,rocketY,4)
+   }
+   const a=age-.46
+   if(a<=0)continue
+   ctx.globalAlpha=opacity*(1-smooth(a/.82))
+   glow(X,Y,size*.95,color)
+   jewel(ctx,X,Y,12*(1-clamp(a/.46)))
+   // Radial drag slows the sparks as gravity curls the trailing embers down.
+   const radius=u=>size*(1-Math.exp(-3.1*u))
+   const fall=u=>size*.29*u*u
+   for(let k=0;k<84;k++){
+    const angle=k*2.39996+i
+    const speed=.45+.54*(.5+.5*sin(k*73.6))
+    const life=1.1+.94*speed+.15*cos(k)
+    if(a>=life)continue
+    const dx=cos(angle)*speed,dy=sin(angle)*speed
+    const px=X+dx*radius(a),py=Y+dy*radius(a)+fall(a)
+    const tail=Math.max(0,a-.13)
+    ctx.globalAlpha=opacity*(1-smooth((a-.44)/(life-.44)))*(.78+.22*sin(19*a+k))
+    ctx.beginPath()
+    ctx.moveTo(X+dx*radius(tail),Y+dy*radius(tail)+fall(tail))
+    ctx.lineTo(px,py)
+    ctx.lineWidth=k%3?1:1.6
+    ctx.strokeStyle=color+'ab'
+    ctx.stroke()
+    disk(ctx,px,py,k%3?1:1.45,'#ffefbf')
+    if(k%11===0)jewel(ctx,px,py,1.8+sin(a*14+k))
+   }
+  }
+  ctx.restore()
+  if(masks.length){
+   ctx.save()
+   ctx.globalCompositeOperation='destination-out'
+   for(const mask of masks){ctx.globalAlpha=mask.opacity;ctx.drawImage(...mask.layer)}
+   ctx.restore()
+  }
+ }
+ return {update,stop,reduced}
+}

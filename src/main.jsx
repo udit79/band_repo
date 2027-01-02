@@ -57,7 +57,7 @@ function Quote({occasion,setOccasion}){
  if(status==='saved')return <Celebration receipt={receipt}/>
  return <form onSubmit={submit}>
  <label>Your name<input name="name" required maxLength="100" autoComplete="name" placeholder="Full name" pattern=".*\S.*"/></label>
- <label>Email<input name="email" type="email" required maxLength="150" placeholder="you@example.com" autoComplete="email" pattern=".+@.+\..+"/></label>
+ <label>Email <small>(optional)</small><input name="email" type="email" maxLength="150" placeholder="you@example.com" autoComplete="email" pattern=".+@.+\..+"/></label>
  <label>Occasion<select name="occasion" required value={occasion} onChange={e=>setOccasion(e.target.value)}><option value="">Choose event</option>{events.map(e=><option key={e}>{e}</option>)}</select></label>
  <label>City or venue<input name="city" placeholder="City or venue" required maxLength="140" autoComplete="address-level2" pattern=".*\S.*"/></label>
  <label>Event date <small>(optional)</small><input name="date" type="date" min={min}/></label>
@@ -71,7 +71,7 @@ function App(){
  const [current,setCurrent]=useState(0),[occasion,setOccasion]=useState(''),[sound,setSound]=useState(false),[notice,setNotice]=useState('')
  const go=i=>navigate.current?.(clamp(i,0,3))
  useGSAP(()=>{
-  const stage=makeStage(canvas.current)
+  const stage=makeStage(canvas.current, false, root.current.querySelector(".festival-sky"))
   const panels=gsap.utils.toArray('.stop'),model={p:0}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let alive=true,tween,settle,target=null,settled=0,pointer=false
@@ -128,6 +128,7 @@ function App(){
     onUpdate(self){animation.progress(self.progress);schedule()}})
   const resize=new ResizeObserver(()=>{if(!alive)return;st.refresh();render();if(!document.activeElement.matches('input,select'))move(target??active.current)})
   resize.observe(canvas.current)
+  reduce.addEventListener("change",render)
   navigate.current=i=>move(i,true)
   const listeners={pointerdown:interrupt,pointerup:release,pointercancel:release,wheel:interrupt,keydown:key}
   Object.entries(listeners).forEach(([k,f])=>window.addEventListener(k,f,{passive:k!=='keydown'&&k!=='wheel'}))
@@ -139,14 +140,14 @@ function App(){
     history.replaceState(history.state,'',location.pathname+location.search)
   }
   animation.progress(progress());render()
-  return ()=>{alive=false;cancel();resize.disconnect();st.kill();Object.entries(listeners).forEach(([k,f])=>window.removeEventListener(k,f))}
+  return ()=>{alive=false;stage.dispose();reduce.removeEventListener("change",render);cancel();resize.disconnect();st.kill();Object.entries(listeners).forEach(([k,f])=>window.removeEventListener(k,f))}
  },{scope:root})
  useEffect(()=>{
   const ctx=document.modelContext
   if(!ctx?.registerTool)return
   const controller=new AbortController()
   const register=tool=>ctx.registerTool(tool,{signal:controller.signal})
-  register({name:'get_adiza_event_info',description:'Check where Adiza Band performs, supported occasions and what is needed to request a live music quote.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:async()=>({music:'Live Sufi',occasions:events,travel:'India and international events',required:['name','email','occasion','city or venue','phone number'],optional:['event date'],currentSection:names[active.current]})})
+  register({name:'get_adiza_event_info',description:'Check where Adiza Band performs, supported occasions and what is needed to request a live music quote.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:async()=>({music:'Live Sufi',occasions:events,travel:'India and international events',required:['name','occasion','city or venue','phone number'],optional:['email','event date'],currentSection:names[active.current]})})
   register({name:'initiate_adiza_quote',description:'Open the live music quote form for the visitor to complete. Preserves existing entries and never sends a request.',inputSchema:{type:'object',properties:{},additionalProperties:false},execute:async()=>{
    go(3)
    for(let n=0;n<140;n++){
@@ -166,6 +167,7 @@ function App(){
  return <main ref={root}>
  <div className="frame">
  <canvas ref={canvas} aria-hidden="true"/>
+ <canvas className="festival-sky" aria-hidden="true"/>
  <div className="texture"/>
  <Navigation current={current} go={go}>
  <MusicButton sound={sound} toggle={toggle} onClick={()=>sound?audio.current.pause():playSound()}/>
@@ -194,13 +196,10 @@ function App(){
  <Quote occasion={occasion} setOccasion={setOccasion}/>
  </section>
  <footer>
- <div className="chapter-controls">
-  {current>0&&<button className="chapter-back" aria-label="Previous section" onClick={()=>go(current-1)}><Icon type="left" size={18}/>Back</button>}
   <button className="chapter-next" onClick={()=>go(current===3?0:current+1)}>
    {['Scroll to explore','Destinations','Request a quote','Return to start'][current]}
    <Icon type={current===3?'rise':'down'} size={16}/>
   </button>
- </div>
  </footer>
  <audio ref={audio} src="/courtyard.mp3" loop preload="none" onPlaying={()=>setSound(true)} onPause={()=>setSound(false)}/>
  {notice&&<output>{notice}</output>}
