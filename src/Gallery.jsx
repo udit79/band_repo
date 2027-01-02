@@ -8,7 +8,7 @@ function Icon({name}){
  const paths={play:'M7 4L20 12L7 20Z',zoom:'M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14',close:'M5 5L19 19M19 5L5 19',prev:'M20 12H4M11 5L4 12L11 19',next:'M4 12H20M13 5L20 12L13 19'}
  return <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill={name==='play'?'currentColor':'none'} stroke="currentColor" strokeWidth="1.6"><path d={paths[name]}/></svg>
 }
-const photo=item=>item.portrait?'/'+item.portrait+'.png':'/gallery-'+item.cover+'.png'
+const photo=item=>item.portrait?'/'+item.portrait+'.webp':'/gallery-'+item.cover+'.webp'
 
 function GalleryImage({item,...props}){
  const source=item.thumbnail||photo(item)
@@ -91,7 +91,7 @@ export default function Gallery({next,demo,onReelChange}){
      <div className="spread">
       <div className="caption">
        <div className="viewer-top">
-        <img src="/adiza-logo.png" alt="Adiza"/>
+        <img src="/adiza-logo.webp" alt="Adiza"/>
         <button autoFocus aria-label="Close gallery" onClick={()=>dialog.current.close()}><Icon name="close"/></button>
        </div>
        {item&&<div className="story" aria-live="polite" key={index}>

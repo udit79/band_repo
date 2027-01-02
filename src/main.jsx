@@ -1,3 +1,4 @@
+import {revealPage} from './reveal'
 import Celebration from './Celebration'
 import MusicButton from './MusicButton'
 import React,{useEffect,useRef,useState} from 'react'
@@ -71,7 +72,9 @@ function App(){
  const [current,setCurrent]=useState(0),[occasion,setOccasion]=useState(''),[sound,setSound]=useState(false),[notice,setNotice]=useState('')
  const go=i=>navigate.current?.(clamp(i,0,3))
  useGSAP(()=>{
-  const stage=makeStage(canvas.current, false, root.current.querySelector(".festival-sky"))
+  const requested=['#band','#occasions','#destinations','#quote'].indexOf(location.hash)
+  const first=Math.max(0,requested)
+  const stage=makeStage(canvas.current,false,root.current.querySelector('.festival-sky'),first)
   const panels=gsap.utils.toArray('.stop'),model={p:0}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let alive=true,tween,settle,target=null,settled=0,pointer=false
@@ -132,8 +135,8 @@ function App(){
   navigate.current=i=>move(i,true)
   const listeners={pointerdown:interrupt,pointerup:release,pointercancel:release,wheel:interrupt,keydown:key}
   Object.entries(listeners).forEach(([k,f])=>window.addEventListener(k,f,{passive:k!=='keydown'&&k!=='wheel'}))
-  stage.loaded.then(()=>{if(alive)render()})
-  const requested=['#band','#occasions','#destinations','#quote'].indexOf(location.hash)
+  stage.loaded.forEach(ready=>ready?.then(()=>{if(alive)render()}))
+  revealPage(stage.loaded[first])
   if(requested>=0){
     scrollTo(0,max()*stops[requested])
     settled=requested

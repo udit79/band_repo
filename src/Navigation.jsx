@@ -49,7 +49,7 @@ export default function Navigation({current,go,children}){
   </> : <>{mobile&&<span aria-hidden="true">0{i+1}</span>}{label}</>
   return local?<button key={i} {...props}>{content}</button>:<a key={i} href={routes[i]} {...props}>{content}</a>
  }
- const mark=<img className="band-mark" src="/adiza-logo.png" alt="Adiza"/>
+ const mark=<img className="band-mark" src="/adiza-logo.webp" alt="Adiza"/>
  return <header className="mast">
   {events?<a href="/" className="logo" aria-label="Adiza Band home">{mark}</a>:<button className="logo" aria-label="Adiza Band home" onClick={()=>go(0)}>{mark}</button>}
   <nav className="main-nav" ref={bar} aria-label="Main" onPointerLeave={()=>setHover(null)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setHover(null)}}>

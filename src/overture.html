@@ -1,0 +1,110 @@
+<style>
+html{background:#120b10}
+#overture{
+ position:fixed;inset:0;z-index:1000;isolation:isolate;overflow:hidden;
+ display:grid;place-items:center;background:#0d090c;color:#ffd885;
+ transition:opacity .42s ease
+}
+#overture.done{opacity:0;pointer-events:none}
+#overture canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;transition:transform .48s ease-in}
+#overture.done canvas{transform:scaleY(1.6)}
+#overture .mark{position:relative;width:min(40vw,66vh,590px);transition:transform .45s ease-in}
+#overture.done .mark{transform:translateY(-4%) scale(1.08)}
+#overture img{display:block;width:100%;filter:brightness(1.13) saturate(.85)}
+#overture .mark:after{
+ content:"";position:absolute;inset:0;mask:url(/adiza-logo.webp) center/contain no-repeat;
+ background:linear-gradient(112deg,transparent 32%,#fff6cd60 40%,#fff 45%,#ffde91 47%,#fff8eb 48%,transparent 57%);
+ background-size:320% 100%;mix-blend-mode:screen;animation:foil-pass 3.6s ease-in-out infinite
+}
+@keyframes foil-pass{0%{background-position:100% 0}75%,100%{background-position:0 0}}
+@media(max-aspect-ratio:1/1){#overture .mark{width:72vw}}
+@media(prefers-reduced-motion:reduce){#overture,#overture *{animation:none!important;transition:none!important}}
+</style>
+<!--stage-->
+<div id="overture" role="status" aria-label="Loading Adiza Band">
+ <canvas aria-hidden="true"></canvas>
+ <div class="mark" aria-hidden="true"><img src="/adiza-logo.webp" alt="Adiza" fetchpriority="high"></div>
+</div>
+<script>
+;(()=>{
+ const cover=document.getElementById('overture')
+ const canvas=cover.querySelector('canvas'),g=canvas.getContext('2d')
+ const wave=__WAVE__
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ const {sin,cos,PI}=Math
+ let w,h,last=-100,frame
+ function resize(){
+  w=cover.clientWidth;h=cover.clientHeight
+  const ratio=Math.min(1.6,devicePixelRatio,2200/w)
+  canvas.width=w*ratio;canvas.height=h*ratio
+  g.setTransform(ratio,0,0,ratio,0,0)
+  last=-100
+ }
+ function draw(now){
+  if(!cover.isConnected||cover.classList.contains('done')||!canvas.isConnected){
+   removeEventListener('resize',restart)
+   reduce.removeEventListener('change',restart)
+   return
+  }
+  if(!reduce.matches)frame=requestAnimationFrame(draw)
+  if(now-last<32)return
+  last=now
+  const t=reduce.matches?1:now*.001
+  const tall=w<h
+  const span=Math.min(w,h*1.35)
+  const lift=tall?w*.34:span*.21
+  const base=h*.50
+  g.clearRect(0,0,w,h)
+  // The same envelope is fanned into fine metallic strands. A narrow
+  // reflection travels along the weave as it splits around the lettering.
+  for(const side of [-1,1]){
+   const shimmer=g.createLinearGradient(0,0,w,0)
+   for(let i=0;i<=30;i++){
+    const value=Math.pow(.5+.5*cos(i*.46-t*2.4+side),4)
+    shimmer.addColorStop(i/30,'rgb('+(190+65*value)+','+(112+128*value)+','+(42+170*value)+')')
+   }
+   for(let k=0;k<27;k++){
+    const f=k/26
+    g.beginPath()
+    for(let j=0;j<=240;j++){
+     const u=j/240,angle=u*PI
+     const at=(j+t*6+70+side*23)%240
+     const n=Math.floor(at)
+     const peak=(wave[n]+(wave[(n+1)%240]-wave[n])*(at-n))*.01
+     const arch=Math.pow(sin(angle),tall?.72:2.55)
+     const fold=sin(10*angle+side*t*1.2+f*2.4)*.72+cos(5*angle-t)*.28
+     const depth=(.08+.92*f)*(.18+.48*peak)
+     const y=base+side*lift*(arch*(.91+.22*f)+depth*(.68+.32*fold))+
+      lift*(1-arch)*(.25*sin(4*angle+t+side*.42)+.21*fold)
+     g.lineTo(w*u,y)
+    }
+    g.globalAlpha=k===0?.9:.12+.46*(1-f)**2
+    g.strokeStyle=shimmer
+    g.lineWidth=k===0?1.4:.78
+    g.stroke()
+   }
+  }
+  g.globalAlpha=1
+ }
+ function restart(){
+  cancelAnimationFrame(frame)
+  resize();draw(performance.now())
+ }
+ addEventListener('resize',restart)
+ reduce.addEventListener('change',restart)
+ cover.addEventListener('dismiss',()=>{
+  cancelAnimationFrame(frame)
+  removeEventListener('resize',restart)
+  reduce.removeEventListener('change',restart)
+ },{once:true})
+ restart()
+})()
+ // Keep a failed module download from leaving a permanent loading animation.
+ window.setTimeout(function(){
+  var cover=document.getElementById('overture'),root=document.getElementById('root')
+  if(!cover)return
+  if(cover.dataset.started){cover.remove();root.inert=false;return}
+  cover.innerHTML='<a style="color:inherit;font:16px system-ui" href="">Taking longer than expected. Reload Adiza</a>'
+ },15000)
+</script>
+<noscript><style>#overture{display:none}</style>Enable JavaScript to view Adiza Band.</noscript>

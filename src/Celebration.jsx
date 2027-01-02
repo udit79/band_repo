@@ -25,7 +25,7 @@ export default function Celebration({receipt}){
   <article className="success" ref={card} tabIndex="-1" aria-labelledby="thanks" aria-describedby="received next-step">
    <div className="souvenir" aria-hidden="true">
     <div className="halo"/>
-    <img src="/ph4.png" alt=""/>
+    <img src="/ph4.webp" alt=""/>
     <div className="signature">Adiza <em>Band</em></div>
    </div>
    <div className="confirmation">

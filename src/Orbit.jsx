@@ -1,3 +1,4 @@
+import {revealPage} from './reveal'
 import './theatre.css'
 import gsap from 'gsap'
 import React,{useRef} from 'react'
@@ -125,6 +126,7 @@ export default function Orbit({children,next,demo}){
    onRefresh:t=>{measure();tween?.kill();playhead.position=reduced.matches?0:t.progress;draw()}
   })
   reset()
+  revealPage(location.hash==='#dates'?null:band.decode())
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting})
   observer.observe(stage)
   stage.addEventListener('pointermove',move)
@@ -152,7 +154,7 @@ export default function Orbit({children,next,demo}){
    <h1>Upcoming <em>events</em></h1>
    <div className="orbit">
     <Threads/>
-    <img src="/ph4.png" className="ensemble" alt="Adiza Band" draggable="false"/>
+    <img src="/ph4.webp" className="ensemble" alt="Adiza Band" draggable="false"/>
     <Threads front/>
     {children}
    </div>

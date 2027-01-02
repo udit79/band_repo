@@ -87,7 +87,7 @@ function arch(g,x,y,w,opacity){
 }
 const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>clamp(v)**2*(3-2*clamp(v))
 const mix=(a,b,u)=>a+(b-a)*u
-export function makeStage(canvasEl,concert=false,skyCanvas){
+export function makeStage(canvasEl,concert=false,skyCanvas,first=0){
  const sky=skyCanvas&&festivalSky(skyCanvas)
  const stage=canvasEl.getContext('2d',{alpha:false})
  const backdrop=canvas(1),foreground=canvas(1)
@@ -96,8 +96,8 @@ export function makeStage(canvasEl,concert=false,skyCanvas){
  let seed=42
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
  const dust=Array.from({length:430},()=>[rand(),rand(),rand(),rand()])
- const portraits=(concert?[null,'ph4',null]:['ph2','ph4','ph1-Photoroom']).map(f=>{if(!f)return null;let img=new Image();img.src='/'+f+'.png';return img})
- const loaded=Promise.all(portraits.map(p=>p?.decode()))
+ const portraits=(concert?[null,'ph4',null]:['ph2','ph4','ph1-Photoroom']).map((f,i)=>{if(!f)return null;let img=new Image();img.fetchPriority=i===first?'high':'low';img.src='/'+f+'.webp';return img})
+ const loaded=portraits.map(img=>img?.decode().catch(()=>{}))
  function draw(p){
  let g=stage
  const W=canvasEl.clientWidth,H=canvasEl.clientHeight,mobile=W/H<=1.05||(W<=760&&H>600),dpr=Math.min(1.75,devicePixelRatio,2350/W)

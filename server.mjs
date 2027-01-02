@@ -8,7 +8,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('./dist/',import.meta.url))
 const inbox=process.env.QUOTE_DIR||fileURLToPath(new URL('./inbox/',import.meta.url))
-const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain'}
+const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain'}
 async function deliver(values,id){
   await mkdir(inbox,{recursive:true,mode:0o700})
   await writeFile(path.join(inbox,id+'.json'),JSON.stringify({...values,id,received:new Date()},null,2),{flag:'wx',mode:0o600})
