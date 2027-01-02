@@ -129,3 +129,10 @@ nav a[aria-current]:after{content:'';width:6px;height:6px;transform:rotate(45deg
 
 }
 @media(max-width:370px){.music{font-size:0;gap:0}}
+
+.initial-page{height:auto;max-width:760px;padding:5vw;margin:auto}
+.initial-page nav{display:flex;position:static;transform:none;flex-wrap:wrap;gap:16px}
+.initial-page a{color:var(--gold);text-decoration:underline}
+.initial-page h1,.initial-page h2{font-size:clamp(32px,6vw,60px);line-height:1.05;margin:28px 0 16px}
+.initial-page p{max-width:none;margin:16px 0}
+.initial-page img{display:block;max-width:100%;margin:20px auto}

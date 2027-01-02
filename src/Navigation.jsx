@@ -2,7 +2,7 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react'
 import './navigation.css'
 
 const sections=['The band','Occasions','Destinations','Upcoming events','Request a quote']
-const routes=['/','/#occasions','/#destinations','/events.html','/#quote']
+const routes=['/','/#occasions','/#destinations','/events','/#quote']
 
 export default function Navigation({current,go,children}){
  const events=!go
@@ -32,7 +32,9 @@ export default function Navigation({current,go,children}){
   const local=!events&&i!==3
   const props={
    'data-link':i,'aria-current':i===active?(events?'page':'step'):undefined,
-   onClick:()=>{
+   onClick:e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+    if(local||i===active)e.preventDefault()
     if(mobile)menu.current.close()
     setHover(null)
     if(local)go(i===4?3:i)
@@ -47,7 +49,7 @@ export default function Navigation({current,go,children}){
    </svg>
    <span>Upcoming </span>Events
   </> : <>{mobile&&<span aria-hidden="true">0{i+1}</span>}{label}</>
-  return local?<button key={i} {...props}>{content}</button>:<a key={i} href={routes[i]} {...props}>{content}</a>
+  return <a key={i} href={routes[i]} {...props}>{content}</a>
  }
  const mark=<img className="band-mark" src="/adiza-logo.webp" alt="Adiza"/>
  return <header className="mast">

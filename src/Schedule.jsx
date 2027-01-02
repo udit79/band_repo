@@ -68,7 +68,7 @@ function Performance({show}){
      {show.status&&<span className="status">{show.status}</span>}
      {show.time&&<span>{show.time} local time</span>}
     </div>
-    <h2>{show.title}</h2>
+    <h3>{show.title}</h3>
     <p className="venue"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>{show.venue}, {show.city}</p>
     {show.details&&<p className="details">{show.details}</p>}
     {show.url&&<a target="_blank" rel="noopener noreferrer" href={show.url}>Tickets ↗</a>}

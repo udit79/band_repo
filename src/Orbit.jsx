@@ -154,7 +154,7 @@ export default function Orbit({children,next,demo}){
    <h1>Upcoming <em>events</em></h1>
    <div className="orbit">
     <Threads/>
-    <img src="/ph4.webp" className="ensemble" alt="Adiza Band" draggable="false"/>
+    <img src="/ph4.webp" className="ensemble" alt="Adiza Band in black and gold festival attire" draggable="false"/>
     <Threads front/>
     {children}
    </div>

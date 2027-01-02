@@ -8,7 +8,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('./dist/',import.meta.url))
 const inbox=process.env.QUOTE_DIR||fileURLToPath(new URL('./inbox/',import.meta.url))
-const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain'}
+const types={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2','.txt':'text/plain','.xml':'application/xml; charset=utf-8'}
 async function deliver(values,id){
   await mkdir(inbox,{recursive:true,mode:0o700})
   await writeFile(path.join(inbox,id+'.json'),JSON.stringify({...values,id,received:new Date()},null,2),{flag:'wx',mode:0o600})
@@ -20,6 +20,9 @@ createServer(async(req,res)=>{
   res.setHeader('Referrer-Policy','same-origin')
   res.setHeader('X-Frame-Options','DENY')
   const url=new URL(req.url,'http://localhost')
+  const redirect={'/index.html':'/','/events.html':'/events','/events/':'/events'}[url.pathname]
+  if(redirect){res.writeHead(301,{Location:redirect+url.search});return res.end()}
+  if(url.pathname.startsWith('/api/')||url.pathname==='/manage.html'||url.searchParams.get('demo')==='1')res.setHeader('X-Robots-Tag','noindex')
   if(url.pathname==='/api/quotes'&&req.method==='POST')return await quote(req,res,{deliver,ip:req.socket.remoteAddress})
   if(url.pathname==='/api/events')return await events(req,res)
   if(url.pathname==='/api/gallery'&&req.method==='GET'){
