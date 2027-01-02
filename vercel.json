@@ -2,7 +2,6 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
     {
@@ -38,6 +37,33 @@
           "value": "noindex"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/events.html",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/manage.html",
+      "destination": "/manage",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/events",
+      "destination": "/events.html"
+    },
+    {
+      "source": "/manage",
+      "destination": "/manage.html"
     }
   ]
 }
