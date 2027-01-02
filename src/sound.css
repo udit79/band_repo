@@ -1,0 +1,98 @@
+/* The audio element drives aria-pressed, including when playback is interrupted. */
+.tools .music{min-height:44px;gap:10px;border-radius:30px}
+.sound-toggle{
+  --size:34px;
+  position:relative;isolation:isolate;
+  width:calc(2 * var(--size));height:var(--size);
+  border-radius:999px;flex:none;
+}
+.sound-glass,.sound-toggle::before,.sound-sparks{
+  position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+}
+.sound-glass{
+  overflow:hidden;background:linear-gradient(140deg,#0b0710,#21141d);
+  box-shadow:0 0 0 1px #ffdda965,inset 0 2px 6px #0009;
+  transition:box-shadow .45s;
+}
+.sound-glass::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 1px 1px #fff5,inset 0 -1px 2px #ffb05638;
+}
+.sound-toggle::before{
+  content:'';background:linear-gradient(100deg,#a840ff,#ffbb31 36%,#ff296a 78%);
+  filter:blur(12px);opacity:0;transition:opacity .5s,scale .5s;scale:.8;
+}
+.sound-light{
+  --bass-color:hsl(calc(12 + 36 * var(--bass,.65)) 100% 58%);
+  --voice-color:hsl(calc(295 + 53 * var(--mid,.7)) 95% 56%);
+  --spark-color:hsl(calc(223 + 52 * var(--high,.65)) 100% 67%);
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse calc(7% + 22% * var(--bass,.65)) 86% at calc(12% + 26% * var(--bass,.65)) 64%,#fff5ae,var(--bass-color) 36%,transparent),
+    radial-gradient(ellipse 38% 92% at calc(64% - 32% * var(--mid,.7)) 19%,var(--voice-color),transparent),
+    radial-gradient(ellipse 42% 110% at 4% calc(90% - 70% * var(--high,.65)),var(--spark-color),transparent),
+    linear-gradient(110deg,#431355,#bb174b 62%,#f16e2a);
+  filter:brightness(calc(.68 + .32 * var(--bass,.65) + .23 * var(--high,.65)));
+  opacity:0;transition:opacity .35s;
+}
+.sound-knob{
+  position:absolute;inset:3px auto 3px 3px;aspect-ratio:1;
+  border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 20%,#fffcf6,#e5d7c7 72%,#ad958d);
+  color:#382333;box-shadow:0 2px 5px #0008,inset 0 1px 1px white;
+  transition:transform .54s cubic-bezier(.22,.85,.22,1.14),box-shadow .45s,color .3s;
+}
+.sound-knob::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;
+  background:radial-gradient(circle at 70% 70%,#050309 28%,#160e1b 65%,#4d274f);
+  box-shadow:inset 1px 1px 2px #f788ff99,inset -1px -1px 1px #ff8d454d;
+  transition:opacity .35s;
+}
+.sound-knob svg{position:relative}
+.music:hover .sound-glass{box-shadow:0 0 0 1px #ffd59c,inset 0 0 9px #ffa64455}
+.music[aria-pressed=true] .sound-knob{transform:translateX(var(--size));color:#ffe2a4;box-shadow:0 0 10px #ff1a6f}
+.music[aria-pressed=true] .sound-knob::before,.music[aria-pressed=true] .sound-light{opacity:1}
+.music[aria-pressed=true] .sound-toggle::before{opacity:calc(.24 + .54 * var(--bass,.65));scale:1.12}
+
+.sound-sparks{opacity:0;background:
+ radial-gradient(circle at 8% 44%,#fff 1px,transparent 1.5px),
+ radial-gradient(circle at 26% 10%,#ffdc8c 1px,transparent 1.5px),
+ radial-gradient(circle at 16% 80%,#fff7c9 1px,transparent 1.5px),
+ radial-gradient(circle at 42% 62%,#fff 1px,transparent 1.5px),
+ radial-gradient(circle at 39% 27%,#fff6aa .7px,transparent 1.2px)}
+.music[aria-pressed=true] .sound-sparks{animation:embers .8s ease-out}
+@keyframes embers{
+  0%{opacity:0;transform:scale(.45)}
+  32%{opacity:1}
+  100%{opacity:0;transform:scale(1.65,1.9) rotate(-18deg)}
+}
+@media(max-width:1100px){
+ .sound-toggle{--size:30px}
+ .tools .music{gap:6px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .music *,.music *::before{animation:none!important;transition:none!important}
+
+}
+
+.sound-flight{z-index:5;pointer-events:none}
+.sound-levels{position:absolute;inset:0 50% 0 0;display:flex;align-items:center;justify-content:center;gap:2px;opacity:0;transition:opacity .28s}
+.sound-levels i{height:55%;width:2px;border-radius:4px;background:#2b0d22;box-shadow:0 0 2px #fff4ba88;transform:scaleY(calc(.1 + var(--level) * .9))}
+.sound-levels i:first-child,.sound-levels i:last-child{height:32%}
+.sound-levels i:nth-child(2),.sound-levels i:nth-child(4){height:44%}
+.vinyl{position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .25s;
+ background:radial-gradient(circle,#170e15 6%,#ffdf87 7% 18%,#da5d2e 19% 28%,transparent 29%),
+ repeating-radial-gradient(circle,transparent 0 1px,#12081788 1px 2px),
+ conic-gradient(from 15deg,#130819,#805167 13%,#130819 23% 48%,#76536c 64%,#100818 75%);
+ box-shadow:inset 0 0 0 1px #ffda9273}
+.music[aria-pressed=true] :is(.vinyl,.sound-levels){opacity:1}
+.music[aria-pressed=true] .sound-knob svg{opacity:0}
+.music[aria-pressed=true] .vinyl{animation:record-spin 2.4s linear infinite}
+@keyframes record-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){
+ .music[aria-pressed=true] .sound-toggle{scale:calc(.98 + .085 * var(--kick,0))}
+ .music[aria-pressed=true] .sound-knob{scale:calc(.98 + .16 * var(--kick,0))}
+ .music[aria-pressed=true] .sound-toggle::before{scale:calc(1.08 + .32 * var(--kick,0));transition:opacity .18s}
+ .music[aria-pressed=false]:hover .sound-knob{transform:translateX(3px)}
+}

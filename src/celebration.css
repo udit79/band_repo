@@ -1,0 +1,70 @@
+.quote:has(.success){display:block;left:50%;translate:-50% -50%;width:min(92vw,960px);max-height:75svh;overflow:auto;padding:14px;scrollbar-width:thin}
+.quote:has(.success) .invitation{display:none}
+.quote .success{
+ position:relative;display:grid;grid-template-columns:42% 58%;isolation:isolate;overflow:hidden;
+ text-align:left;background:radial-gradient(ellipse at top right,#54192e,transparent 70%),#230c1c;
+ border:1px solid #e9b76f;outline:1px solid #e9b76f63;outline-offset:5px;border-radius:24px;
+}
+.souvenir{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#f48e4c,#902f38 55%,#390f26);border-right:1px dashed #ffd88999}
+.halo{position:absolute;left:50%;top:49%;translate:-50% -50%;width:84%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff0b7,#ffb448 58%,#ad4428);outline:1px solid #ffe3a1;outline-offset:6px}
+.halo:before{content:'';position:absolute;inset:-36%;background:repeating-conic-gradient(#ffe6aa99 0 .26deg,transparent .32deg 3deg);mask:radial-gradient(closest-side,transparent 62%,black 63%,transparent)}
+.souvenir img{position:absolute;width:94%;height:88%;left:3%;bottom:2%;object-fit:contain}
+.signature{position:absolute;inset:auto 0 0;text-align:center;font:500 48px/1 'Cormorant Garamond',serif;background:linear-gradient(transparent,#260819df 48%,#20091c);padding:75px 0 26px}
+.confirmation{padding:clamp(24px,3.7vw,56px);align-self:center;min-width:0;overflow-wrap:anywhere}
+#received,.receipt-foot span{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#ffda94}
+#received{display:flex;align-items:center;gap:10px}
+#received svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.6;fill:none;flex:none}
+.quote .success h2{font-size:clamp(50px,5.8vw,80px);text-align:inherit;margin:24px 0;line-height:.94;text-wrap:balance}
+.success em{margin:0}
+.show-summary{font-weight:700;color:#ffe2ad;line-height:1.55}
+.show-summary time{display:block;font-weight:500;font-size:.88em}
+.quote .success p{font-size:15px;line-height:1.55;margin:12px 0 24px}
+.receipt-foot{border-top:1px dashed #ffca7870;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;padding-top:12px}
+.receipt-foot span{font-size:10px;letter-spacing:.1em}
+.encore{display:none}
+@media(max-width:720px) and (orientation:portrait){
+ .quote .success{grid-template-columns:1fr;text-align:center;border-radius:18px}
+ .souvenir{height:clamp(108px,21svh,208px);border:0;border-bottom:1px dashed #ffd88999}
+ .halo{width:auto;height:106%;top:65%}
+ .souvenir img{height:109%;bottom:-12%}
+ .signature{font-size:30px;padding:38px 0 8px}
+ .confirmation{padding:20px 15px 10px}
+ #received,.receipt-foot{justify-content:center}
+ #received{font-size:10px;gap:6px}
+ .quote .success h2{font-size:clamp(36px,11vw,58px);margin:15px 0}
+ .show-summary,.quote .success p{font-size:14px}
+ .quote .success p{margin:8px auto 14px}
+ .receipt-foot{padding-top:10px;column-gap:14px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .confirmation{padding:15px}
+ .quote .success h2{font-size:38px;margin:8px 0}
+ .quote .success p{font-size:13px;margin:6px 0}
+ .receipt-foot{padding:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .success{animation:unfold .75s cubic-bezier(.16,1,.3,1) both}
+ .souvenir img{animation:band-rise 1.1s .1s cubic-bezier(.16,1,.3,1) both}
+ #received path{stroke-dasharray:1;animation:sign .5s .34s both}
+ .halo:before{animation:turn-rays 3s ease-out both}
+ .encore{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+ .encore i{position:absolute;left:50%;top:50%;font:normal 22px Georgia;color:#ffcf70;text-shadow:0 0 9px #ff9d32;animation:scatter 1.8s var(--delay) ease-out both}
+ .encore i:nth-child(3n){color:#ff9580;font-size:14px}
+ .encore i:nth-child(4n){color:#fff7d5;font-size:28px}
+ @keyframes scatter{0%{opacity:0;transform:scale(.1)}15%{opacity:1}65%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--spin)) scale(.6)}}
+ @keyframes unfold{from{opacity:0;transform:perspective(1100px) translateY(30px) rotateX(-18deg) scale(.87)}}
+ @keyframes band-rise{from{opacity:0;transform:translateY(20%)}}
+ @keyframes sign{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ @keyframes turn-rays{from{transform:rotate(-28deg)}}
+}
+
+@media(max-width:420px) and (max-height:650px) and (orientation:portrait){
+ .quote:has(.success){padding:8px;width:96vw}
+ .souvenir{height:94px}
+ .signature{font-size:23px;padding-bottom:4px}
+ .confirmation{padding:10px 8px 4px}
+ .quote .success h2{font-size:32px;margin:7px 0}
+ .show-summary,.quote .success p{font-size:13px;line-height:1.35}
+ .quote .success p{margin:7px auto}
+ .receipt-foot{padding:0;column-gap:8px}
+}

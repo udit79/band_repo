@@ -1,0 +1,136 @@
+/* Edge lighting adapted from the supplied Hyperiux Shiny Button. */
+@property --adiza-angle {
+  syntax: "<angle>";
+  initial-value: 260deg;
+  inherits: false;
+}
+@keyframes adiza-glint { to { --adiza-angle: 620deg } }
+.gold,.chapter-next {
+  --edge:#976233;
+  --light:#ffb453;
+  --surface:#180e15;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff3dc;
+  border:1px solid transparent;
+  border-radius:32px;
+  background:
+    linear-gradient(165deg,#30202a,var(--surface) 52%,#211016) padding-box,
+    conic-gradient(from var(--adiza-angle),var(--edge),var(--light) 6%,#fff9dd 10%,var(--light) 14%,var(--edge) 22%,#71452e 65%,var(--edge)) border-box;
+  box-shadow:inset 0 1px 1px #ffefc821,0 4px 14px #13040c55;
+  transition:box-shadow .35s,color .35s;
+}
+.gold::before,.chapter-next::before,.gold::after,.chapter-next::after {
+  content:"";position:absolute;inset:1px;z-index:-1;pointer-events:none;border-radius:inherit;
+}
+.gold::before,.chapter-next::before {
+  background:radial-gradient(circle,#ffe7ae70 .55px,transparent .85px) 0 0/4px 4px;
+  mask-image:conic-gradient(from calc(var(--adiza-angle) + 34deg),black,transparent 12% 88%,black);
+}
+.gold::after,.chapter-next::after {
+  background:conic-gradient(from var(--adiza-angle),transparent,#ff9b323b 10%,transparent 21%);
+  mask-image:radial-gradient(ellipse,transparent 32%,black 80%);
+}
+.gold svg,.gold span,.chapter-next svg,.chapter-back svg {color:#ffd18b;transition:transform .32s}
+.gold:is(:hover,:focus-visible),.chapter-next:is(:hover,:focus-visible){
+  --edge:#cd904d;
+  box-shadow:inset 0 -8px 24px #da77232e,0 3px 20px #c2732429;
+  color:white;
+}
+.gold:hover svg{transform:translate(2px,-2px)}
+.chapter-controls{display:flex;align-items:center;gap:clamp(10px,1vw,18px)}
+.chapter-back,.chapter-next{min-height:44px;white-space:nowrap;font-size:13px;font-weight:700;letter-spacing:.015em}
+.chapter-back{color:#ffe7c3;gap:7px;background:#170b15eb;border-radius:24px;padding:0 11px}
+.chapter-back:hover svg{transform:translateX(-4px)}
+.chapter-next{padding:0 21px;--edge:#704329;--light:#e9a84e}
+.chapter-next:hover svg{transform:translateY(2px)}
+@media(prefers-reduced-motion:no-preference){
+  :is(.gold,.chapter-next),:is(.gold,.chapter-next)::before,:is(.gold,.chapter-next)::after{animation:adiza-glint 4s linear infinite}
+  :is(.chapter-next,.chapter-next::before,.chapter-next::after){animation-duration:6s}
+}
+@media(max-width:600px){
+  .chapter-controls{gap:7px} .chapter-back{padding:0 6px}
+  .chapter-back,.chapter-next{font-size:12px;gap:5px}
+  .chapter-next{padding:0 13px}
+}
+@media(max-width:370px){
+  .chapter-back{font-size:0;gap:0;width:38px;padding:0}
+  .chapter-controls{gap:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .chapter-back,.chapter-next{min-height:34px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.gold svg,.chapter-next svg,.chapter-back svg{transform:none!important}}
+
+
+/* Occasion choices */
+.occasions .options{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.occasions .options button{
+ position:relative;isolation:isolate;gap:10px;min-height:58px;padding:10px 14px;
+ border:1px solid transparent;border-radius:13px;
+ background:linear-gradient(115deg,#361928,#21101e 85%) padding-box,
+ linear-gradient(120deg,#ba8052,#73412d 36%,#51303a 67%,#97613e) border-box;
+ box-shadow:inset 0 1px #ffdfad0d,0 5px 15px #10061730;
+ line-height:1.25;color:#fff0dc;font-size:clamp(13px,1vw,17px);
+ transition:transform .25s,box-shadow .25s,color .25s;
+}
+.options button span{flex:1;text-wrap:balance}
+.options .occasion-icon{color:#ffcc80;filter:drop-shadow(0 0 6px #ffbd4933)}
+.options svg:last-child{opacity:.7;transition:transform .25s,opacity .25s}
+.options button:is(:hover,:focus-visible){
+ color:#ffe1a3;box-shadow:inset 0 0 0 1px #edb66c,inset 0 0 24px #ea813524,0 4px 18px #13061475
+}
+.options button:is(:hover,:focus-visible) svg:last-child{transform:translate(2px,-2px);opacity:1}
+.options button:active{transform:scale(.98)}
+@media(max-width:1140px){
+ .occasions .options{gap:8px}
+ .occasions .options button{padding:8px 9px;gap:6px;font-size:12px;min-height:50px}
+ .options .occasion-icon{width:20px;height:20px}
+ .options svg:last-child{width:14px}
+}
+@media(max-width:420px),(min-width:761px) and (max-width:990px){
+ .occasions .options button{font-size:12px;gap:7px}
+ .options button svg:last-child{display:none}
+}
+@media(max-height:700px){
+ .occasions .options{gap:6px}
+ .occasions .options button{padding-block:5px;min-height:44px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .occasions .options button{padding:4px 7px;min-height:36px;font-size:11px}
+ .options button svg:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .options button:is(:hover,:focus-visible) svg:last-child,.options button:active,.main-nav [data-link="3"]:active{transform:none}
+}
+
+/* Each instrument of light follows a different part of the playing track. */
+@media(prefers-reduced-motion:no-preference){
+ .options button:nth-child(1){--energy:var(--bass,0);--tint:255 174 69}
+ .options button:nth-child(2){--energy:var(--high,0);--tint:255 123 151}
+ .options button:nth-child(3){--energy:var(--mid,0);--tint:255 197 103}
+ .options button:nth-child(4){--energy:calc(.72 * var(--kick,0) + .28 * var(--bass,0));--tint:255 139 83}
+ .options button{--pulse:calc(var(--energy) * var(--energy))}
+ .options button::before,.options button::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  opacity:var(--pulse);transition:opacity 95ms linear;
+ }
+ .options button::before{
+  inset:-1px;border-radius:inherit;
+  background:radial-gradient(ellipse 44% 135% at 12% 62%,rgb(var(--tint) / .29),transparent);
+  box-shadow:inset 0 0 0 1px rgb(var(--tint) / .92),0 0 14px rgb(var(--tint) / .28);
+ }
+ .options button::after{
+  bottom:-1px;left:9%;height:2px;width:38%;border-radius:50%;
+  background:linear-gradient(90deg,transparent,rgb(var(--tint)),#fff6d8,rgb(var(--tint)),transparent);
+  filter:drop-shadow(0 0 4px rgb(var(--tint)));
+  transform:translateX(calc(var(--energy) * 112%));
+  transition:transform .13s ease-out,opacity .12s;
+ }
+ .options .occasion-icon{
+  transform:scale(calc(1 + .17 * var(--pulse)));
+  filter:brightness(calc(1 + .45 * var(--pulse))) drop-shadow(0 0 5px rgb(var(--tint) / calc(.18 + .72 * var(--pulse))));
+  transition:transform .1s ease-out,filter .1s linear;
+ }
+}

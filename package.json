@@ -1,0 +1,23 @@
+{
+  "name": "adiza-live",
+  "version": "1.0.0",
+  "description": "Adiza Band live Sufi event enquiries",
+  "main": "server.mjs",
+  "scripts": {
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "vite build && node --env-file-if-exists=.env server.mjs",
+    "events": "node manage-events.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.2",
+    "@fontsource/manrope": "^6.0.0",
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

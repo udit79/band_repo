@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Show editor · Adiza</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4df;background:radial-gradient(ellipse at 100% 0,#582231,transparent 65%),#170a15;min-height:100vh;font:16px/1.5 system-ui}main{width:min(740px,91%);margin:auto;padding:5vh 0}header,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header img,section div{margin-right:auto}a,h2,label{color:#f7cf87}a{font-size:14px}h1,h2{font:normal 52px Georgia;margin:30px 0 20px}h2{font-size:28px}section{border-bottom:1px solid #ffffff30;padding:18px 0;overflow-wrap:anywhere}form{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:grid;gap:5px;min-width:0;font-size:14px}input,button{padding:12px;border-radius:10px;border:1px solid #ffffff42;background:#1d0e19;color:inherit;font:16px system-ui;min-width:0}button{cursor:pointer}button:hover{border-color:#ffda97}footer,.wide{grid-column:1/-1}footer button:first-child{background:#ffda97;color:#210e1a;font-weight:bold}output{display:block;margin:14px 0;color:#ffd792}@media(max-width:560px){form{grid-template-columns:100%}h1{font-size:40px}}
+</style><main><header><img src="/adiza-logo.png" width="98" alt="Adiza"><a href="/events.html?demo=1#dates" target="_blank">Sample dates ↗</a><a href="/events.html#dates" target="_blank">Public dates ↗</a></header>
+<h1>Show editor</h1><div id="shows">Loading…</div>
+<h2 id="heading">Add a show</h2>
+<form><label class="wide">Show name<input name="title" maxlength="120" required></label>
+<label>Date<input type="date" name="date" required></label><label>Local time (optional)<input type="time" name="time"></label>
+<label>Venue<input name="venue" required></label><label>City<input name="city" required></label>
+<label>Time zone<input name="timeZone" value="Asia/Kolkata" required></label><label>Tickets (optional)<input name="url" type="url" placeholder="https://"></label>
+<label class="wide">Editor key (leave blank in local mode)<input id="key" type="password" autocomplete="off"></label>
+<footer><button disabled>Publish show</button><button type="button" id="cancel">Clear</button></footer></form>
+<output role="status"></output>Only add public events. Past dates automatically disappear from the public schedule.</main>
+<script type="module">
+const get=s=>document.querySelector(s), form=get('form'),submit=get('footer button'),message=get('output')
+let rows,index=-1
+function clear(){
+ const key=get('#key').value
+ form.reset();get('#key').value=key
+ index=-1;get('#heading').textContent='Add a show';submit.textContent='Publish show'
+}
+get('#cancel').onclick=clear
+function render(){
+ const list=get('#shows')
+ list.textContent=rows.length?'':'No shows saved yet.'
+ rows.forEach((row,i)=>{
+  const line=document.createElement('section'),info=document.createElement('div'),edit=document.createElement('button'),remove=document.createElement('button')
+  info.textContent=row.date+' · '+row.title+' · '+row.city
+  edit.textContent='Edit';remove.textContent='Remove'
+  edit.onclick=()=>{
+   clear();index=i
+   for(const input of form.querySelectorAll('[name]'))input.value=row[input.name]??input.defaultValue
+   get('#heading').textContent='Edit show';submit.textContent='Save changes';form.elements.title.focus()
+  }
+  remove.onclick=()=>{if(confirm('Remove '+row.title+' from the schedule?'))save(rows.filter((_,n)=>n!==i))}
+  line.append(info,edit,remove);list.append(line)
+ })
+ submit.disabled=false
+}
+async function save(next){
+ if(submit.disabled)return
+ submit.disabled=true;message.textContent='Saving…'
+ try{
+  const response=await fetch('/api/events',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+get('#key').value},body:JSON.stringify({rows:next,previous:rows})})
+  const data=await response.json()
+  if(!response.ok)throw Error(data.error)
+  rows=data;clear();render();message.textContent='Saved. Refresh the events page to see your changes.'
+ }catch(e){message.textContent=e.message}
+ finally{submit.disabled=false}
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ const next=rows.slice()
+ next[index<0?next.length:index]=Object.fromEntries(new FormData(form))
+ save(next)
+}
+try{rows=await (await fetch('/api/events')).json();render()}catch{get('#shows').textContent='Could not load shows. Check the Node server.'}
+</script></html>
