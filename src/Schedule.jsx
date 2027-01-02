@@ -165,6 +165,7 @@ export default function Schedule(){
      {list.map((show,i)=><Performance key={show.date+show.title+i} show={show}/>)}
     </ol>:status==="ready"&&<p>No public shows are scheduled right now. You can still request a private performance for your event.</p>}
    <a className="gold" href="/#quote">Request a quote <span aria-hidden="true">↗</span></a>
+   {!demo&&<div role="navigation" className="show-links" aria-label="More about Adiza"><a href="/shows">Text schedule</a><a href="/booking">Booking FAQ</a><a rel="me" href="https://www.instagram.com/adizaband/">@adizaband ↗</a></div>}
   </article>
  </main>
 }

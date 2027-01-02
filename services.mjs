@@ -2,13 +2,13 @@ import {readFile,writeFile,rename} from 'node:fs/promises'
 import {timingSafeEqual,createHash} from 'node:crypto'
 import {validate} from './src/dates.js'
 import {permalink} from './src/media.js'
-import {sheetEvents} from './src/sheet-events.js'
+import {sheetEvents,defaultSheet} from './src/sheet-events.js'
 
 const digest=s=>createHash('sha256').update(s).digest()
 let saving=false
 export async function events(req,res){
 const file=process.env.EVENTS_FILE||new URL('./events.json',import.meta.url)
-const sheetURL=process.env.EVENTS_FILE ? '' : (process.env.EVENTS_SHEET_URL || 'https://docs.google.com/spreadsheets/d/1MsrOw1g3MO7t_UXSmWWqwnGzVX0Qft-bx5WYdo2LZ2w/gviz/tq?tqx=out:json&gid=0')
+const sheetURL=process.env.EVENTS_FILE ? '' : (process.env.EVENTS_SHEET_URL || defaultSheet)
  const reply=(status,body)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body))}
  if(sheetURL){ if(req.method!=='GET') return reply(405,{error:'Edit events in the Google Sheet'}); try {return reply(200,await sheetEvents(sheetURL))} catch {return reply(503,{error:'Events sheet unavailable'})} }
  const current=async()=>JSON.parse(await readFile(file,'utf8'))

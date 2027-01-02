@@ -136,3 +136,6 @@ nav a[aria-current]:after{content:'';width:6px;height:6px;transform:rotate(45deg
 .initial-page h1,.initial-page h2{font-size:clamp(32px,6vw,60px);line-height:1.05;margin:28px 0 16px}
 .initial-page p{max-width:none;margin:16px 0}
 .initial-page img{display:block;max-width:100%;margin:20px auto}
+
+.invitation .guide-link,.calendar .show-links a{color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
+.calendar .show-links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;margin-top:24px;font-size:14px}

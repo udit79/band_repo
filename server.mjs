@@ -1,3 +1,4 @@
+import shows from './api/shows.js'
 import {galleryCards} from './src/sheet-gallery.js'
 import {events,notifyQuote,refreshReels} from './services.mjs'
 import {createServer} from 'node:http'
@@ -20,7 +21,8 @@ createServer(async(req,res)=>{
   res.setHeader('Referrer-Policy','same-origin')
   res.setHeader('X-Frame-Options','DENY')
   const url=new URL(req.url,'http://localhost')
-  const redirect={'/index.html':'/','/events.html':'/events','/events/':'/events'}[url.pathname]
+  if(url.pathname==='/shows')return await shows(req,res)
+  const redirect={'/booking.html':'/booking','/index.html':'/','/events.html':'/events','/events/':'/events'}[url.pathname]
   if(redirect){res.writeHead(301,{Location:redirect+url.search});return res.end()}
   if(url.pathname.startsWith('/api/')||url.pathname==='/manage.html'||url.searchParams.get('demo')==='1')res.setHeader('X-Robots-Tag','noindex')
   if(url.pathname==='/api/quotes'&&req.method==='POST')return await quote(req,res,{deliver,ip:req.socket.remoteAddress})
@@ -35,7 +37,7 @@ createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
     return res.end(JSON.stringify(await refreshReels()))
   }
-  const name=url.pathname==='/'?'index.html':url.pathname==='/events'||url.pathname==='/events/'?'events.html':url.pathname.slice(1),type=types[path.extname(name)]
+  const name=url.pathname==='/booking'?'booking.html':url.pathname==='/'?'index.html':url.pathname==='/events'||url.pathname==='/events/'?'events.html':url.pathname.slice(1),type=types[path.extname(name)]
   if(!['GET','HEAD'].includes(req.method)||!type||!/^([\w.-]+|assets\/[\w.-]+)$/.test(name)){res.writeHead(404);return res.end()}
   const file=path.join(root,name)
   const {size}=await stat(file)

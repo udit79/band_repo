@@ -1,4 +1,5 @@
 import {validate} from './dates.js'
+export const defaultSheet='https://docs.google.com/spreadsheets/d/1MsrOw1g3MO7t_UXSmWWqwnGzVX0Qft-bx5WYdo2LZ2w/gviz/tq?tqx=out:json&gid=0'
 const cellText = cell => String(cell?.f ?? cell?.v ?? '').trim()
 const parts = cell => String(cell?.v ?? '').match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/)
 const pad = n => String(n).padStart(2, '0')

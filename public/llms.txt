@@ -1,0 +1,12 @@
+# Adiza Band
+
+> Live Sufi music for weddings, private celebrations, corporate events, college festivals and concerts across India and abroad.
+
+## Official links
+
+- [Adiza Band](https://band-repo.vercel.app/): Band introduction and occasions.
+- [Public shows](https://band-repo.vercel.app/shows): Current dates, venues and ticket links when available.
+- [Performance gallery](https://band-repo.vercel.app/events): Photos and Instagram Reels.
+- [Instagram](https://www.instagram.com/adizaband/): Official band profile.
+- [Booking questions and privacy](https://band-repo.vercel.app/booking): Travel, enquiries and contact information.
+- [Request a quote](https://band-repo.vercel.app/#quote): Name, phone, occasion and city or venue are required. Email and date are optional. An enquiry does not reserve a date.

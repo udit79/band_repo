@@ -40,6 +40,7 @@
     }
   ],
   "redirects": [
+    {"source":"/booking.html","destination":"/booking","permanent":true},
     {
       "source": "/index.html",
       "destination": "/",
@@ -57,6 +58,8 @@
     }
   ],
   "rewrites": [
+    {"source":"/booking","destination":"/booking.html"},
+    {"source":"/shows","destination":"/api/shows"},
     {
       "source": "/events",
       "destination": "/events.html"

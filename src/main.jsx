@@ -150,7 +150,7 @@ function App(){
   if(!ctx?.registerTool)return
   const controller=new AbortController()
   const register=tool=>ctx.registerTool(tool,{signal:controller.signal})
-  register({name:'get_adiza_event_info',description:'Check where Adiza Band performs, supported occasions and what is needed to request a live music quote.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:async()=>({music:'Live Sufi',occasions:events,travel:'India and international events',required:['name','occasion','city or venue','phone number'],optional:['email','event date'],currentSection:names[active.current]})})
+  register({name:'get_adiza_event_info',description:'Check where Adiza Band performs, supported occasions and what is needed to request a live music quote.',inputSchema:{type:'object',properties:{},additionalProperties:false},annotations:{readOnlyHint:true},execute:async()=>({music:'Live Sufi',instagram:'https://www.instagram.com/adizaband/',bookingGuide:'https://band-repo.vercel.app/booking',occasions:events,travel:'India and international events',required:['name','occasion','city or venue','phone number'],optional:['email','event date'],currentSection:names[active.current]})})
   register({name:'initiate_adiza_quote',description:'Open the live music quote form for the visitor to complete. Preserves existing entries and never sends a request.',inputSchema:{type:'object',properties:{},additionalProperties:false},execute:async()=>{
    go(3)
    for(let n=0;n<140;n++){
@@ -195,7 +195,7 @@ function App(){
  </section>
  <section className="stop quote">
  <div className="invitation"><div className="eyebrow">Adiza Band</div>
- <h2>Request<br/><em>a quote</em></h2><p>Tell us where you’re celebrating and how to reach you. You can add the date later.</p></div>
+ <h2>Request<br/><em>a quote</em></h2><p>Share your city and contact details. The date can wait. <a className="guide-link" href="/booking">Booking FAQ &amp; privacy</a></p></div>
  <Quote occasion={occasion} setOccasion={setOccasion}/>
  </section>
  <footer>
